@@ -1,0 +1,6 @@
+scenario,pool,mass_kg,energy_wh,duration_min,peak_w
+Demo,demo,6,60,60,120
+Nominal,mission,26,280,235,180
+Low energy,mission,26,200,235,180
+Short window,mission,26,280,160,180
+Low power,mission,26,280,235,110

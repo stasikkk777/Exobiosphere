@@ -1,0 +1,11 @@
+scenario,method,candidate_count,assay_count,selected_ids,budget_mass_kg,budget_energy_wh,budget_duration_min,budget_peak_w,used_mass_kg,used_energy_wh,used_duration_min,used_peak_w,shuffled_first_come_min,shuffled_first_come_median,shuffled_first_come_max
+Demo,First-come,4,1,A,6,60,60,120,5,40,45,70,1,3.0,3
+Demo,Exact search,4,3,B C D,6,60,60,120,6,60,60,120,1,3.0,3
+Nominal,First-come,16,4,M01 M02 M03 M04,26,280,235,180,22,278,203,125,4,8.0,10
+Nominal,Exact search,16,11,M04 M05 M08 M09 M10 M11 M12 M13 M14 M15 M16,26,280,235,180,24,271,235,130,4,8.0,10
+Low energy,First-come,16,3,M01 M02 M07,26,200,235,180,17,192,163,125,3,6.0,9
+Low energy,Exact search,16,9,M05 M07 M08 M09 M11 M12 M13 M14 M16,26,200,235,180,20,199,207,115,3,6.0,9
+Short window,First-come,16,3,M01 M02 M05,26,280,160,180,18,203,155,125,3,6.0,8
+Short window,Exact search,16,8,M03 M08 M09 M10 M11 M12 M13 M15,26,280,160,180,19,225,159,130,3,6.0,8
+Low power,First-come,16,7,M02 M04 M05 M07 M08 M09 M11,26,280,235,110,22,242,224,110,7,8.0,9
+Low power,Exact search,16,9,M04 M05 M07 M08 M09 M11 M12 M14 M16,26,280,235,110,21,220,229,110,7,8.0,9

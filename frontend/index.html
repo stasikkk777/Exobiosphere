@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare assay schedules and resource limits for a simulated orbital lab.">
+  <title>Orbital assay scheduler | Exobiosphere</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar" id="top">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#top"><span class="orbit-mark" aria-hidden="true"></span>Exobiosphere</a>
+      <nav aria-label="Dashboard">
+        <a href="#compare">Schedule</a>
+        <a href="#assays">Assay queue</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell" id="main" tabindex="-1">
+    <div class="page-heading">
+      <h1>Orbital assay scheduler</h1>
+      <p>See how many assays fit within a simulated mission’s resource limits.</p>
+    </div>
+
+    <div class="workspace">
+      <section class="panel setup" aria-labelledby="setup-title">
+        <h2 id="setup-title">Mission setup</h2>
+        <form id="setup-form">
+          <fieldset id="controls" aria-labelledby="setup-title" disabled>
+            <label class="field">
+              <span>Scenario</span>
+              <span class="select-wrap">
+                <select id="scenario" name="scenario" required>
+                  <option value="">Loading scenarios…</option>
+                </select>
+              </span>
+            </label>
+            <div class="limits-heading">
+              <h3>Resource limits</h3>
+              <button class="text-button" type="button" id="reset">Reset limits</button>
+            </div>
+            <div class="limits">
+              <label class="field">
+                <span>Mass (kg)</span>
+                <input type="number" name="mass_kg" min="0" max="9007199254740991" step="1" inputmode="numeric" required>
+              </label>
+              <label class="field">
+                <span>Energy (Wh)</span>
+                <input type="number" name="energy_wh" min="0" max="9007199254740991" step="1" inputmode="numeric" required>
+              </label>
+              <label class="field">
+                <span>Duration (min)</span>
+                <input type="number" name="duration_min" min="0" max="9007199254740991" step="1" inputmode="numeric" required>
+              </label>
+              <label class="field">
+                <span>Peak power (W)</span>
+                <input type="number" name="peak_w" min="0" max="9007199254740991" step="1" inputmode="numeric" required>
+              </label>
+            </div>
+            <button class="button primary" type="submit" id="run">
+              <span class="play-icon" aria-hidden="true"></span>
+              <span id="run-label">Run comparison</span>
+            </button>
+          </fieldset>
+        </form>
+        <p class="feedback" id="feedback" role="status"></p>
+        <button id="retry" class="button" type="button" hidden>Retry loading</button>
+        <noscript><p>Enable JavaScript to run a comparison.</p></noscript>
+      </section>
+
+      <section class="panel comparison" id="compare" aria-labelledby="compare-title" aria-busy="true">
+        <header class="panel-header">
+          <div>
+            <h2 id="compare-title">Schedule comparison</h2>
+            <p class="muted" id="result-summary">Waiting for a comparison</p>
+          </div>
+          <a id="export" class="button" download hidden>Export CSV</a>
+        </header>
+        <div class="loading-preview" id="loading" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div id="comparison-data" hidden>
+          <div class="scoreboard">
+            <div class="score exact">
+              <div class="method-label">Exact search</div>
+              <div class="score-line"><strong id="exact-count" class="score-number numeric"></strong> <span>assays</span></div>
+              <p>Largest feasible group</p>
+            </div>
+            <div class="score first">
+              <div class="method-label">First-come</div>
+              <div class="score-line"><strong id="first-count" class="score-number numeric"></strong> <span>assays</span></div>
+              <p>Takes assays in queue order</p>
+            </div>
+            <p class="delta" id="delta"></p>
+          </div>
+
+          <div class="timeline" aria-labelledby="timeline-title">
+            <div class="section-heading">
+              <h3 id="timeline-title">Schedule timeline</h3>
+              <span class="muted timeline-window" id="time-window"></span>
+            </div>
+            <div class="timeline-grid">
+              <span class="track-label">Exact search</span>
+              <div class="track exact" id="exact-track" role="img"></div>
+              <span class="track-label">First-come</span>
+              <div class="track first" id="first-track" role="img"></div>
+              <div class="axis numeric" id="timeline-axis" aria-hidden="true"></div>
+            </div>
+            <details class="schedule-details">
+              <summary>View assay timings</summary>
+              <div class="timing-grid">
+                <div><h4 class="exact">Exact search</h4><dl id="exact-timings"></dl></div>
+                <div><h4 class="first">First-come</h4><dl id="first-timings"></dl></div>
+              </div>
+            </details>
+          </div>
+          <div class="shuffle-line">
+            <span class="muted">First-come across 100 shuffles</span>
+            <span id="shuffle-summary"></span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel resource-panel" aria-labelledby="resources-title">
+      <header class="panel-header">
+        <div>
+          <h2 id="resources-title">Resource use</h2>
+          <p class="muted">Peak power is the highest draw from any selected assay.</p>
+        </div>
+        <div class="legend" id="resource-legend" hidden>
+          <span class="exact">Exact search</span>
+          <span class="first">First-come</span>
+        </div>
+      </header>
+      <div class="resource-grid" id="resources" hidden></div>
+    </section>
+
+    <section class="panel queue" id="assays" aria-labelledby="assays-title">
+      <header class="panel-header">
+        <div>
+          <h2 id="assays-title">Assay queue</h2>
+          <p class="muted" id="queue-summary" aria-live="polite">Waiting for a comparison</p>
+        </div>
+        <label class="select-wrap" id="filter-wrap" hidden>
+          <span class="visually-hidden">Filter assay queue</span>
+          <select id="filter">
+            <option value="all">All assays</option>
+            <option value="exact">Exact search selections</option>
+            <option value="first_come">First-come selections</option>
+          </select>
+        </label>
+      </header>
+      <div class="table-wrap" id="assay-table" role="region" aria-label="Assay results" tabindex="0" hidden>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Assay</th>
+              <th scope="col">Exact search</th>
+              <th scope="col">First-come</th>
+              <th scope="col">Mass (kg)</th>
+              <th scope="col">Energy (Wh)</th>
+              <th scope="col">Duration (min)</th>
+              <th scope="col">Peak power (W)</th>
+            </tr>
+          </thead>
+          <tbody id="assay-rows"></tbody>
+        </table>
+      </div>
+      <p class="empty-table muted" id="queue-empty" hidden>No assays match this filter.</p>
+    </section>
+  </main>
+  <footer class="shell footer">
+    <span>Bradu Stanislav and Croitoru Artemie, FAF252</span>
+    <a href="https://prodiusskool.com/hackathon">UTM hackathon brief</a>
+  </footer>
+</body>
+</html>
